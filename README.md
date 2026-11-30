@@ -38,7 +38,7 @@ Běží v prohlížeči (three.js) a totéž sestavení je zabalené jako aplika
 | [`tools/`](tools) | sestavení do jednoho souboru, generátory dat, testovací skripty |
 | [`android/`](android) | obal pro Android: manifest, ikona, aktivita, skript na sestavení APK |
 | [`dist/`](dist), [`apk/`](apk) | hotová sestavení (stránka a APK) |
-| [`podklady/`](podklady) | z čeho hra vznikla: ruční náčrt, video průchodu bytem, metrický model a půdorys, znělka |
+| [`podklady/`](podklady) | z čeho hra vznikla: ruční náčrt, video průchodu bytem, fotky, metrický model a půdorys, znělka |
 | [`docs/`](docs) | dokumentace |
 
 ## Dokumentace
