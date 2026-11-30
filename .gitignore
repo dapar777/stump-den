@@ -1,0 +1,18 @@
+# dependencies and intermediate build output
+node_modules/
+build/
+
+# Android packaging: downloaded tools, intermediate files, any private signing keys
+android/tools/
+android/out/
+android/keys/
+*.keystore
+*.jks
+
+# test output
+shots*/
+play*/
+*.log
+
+__pycache__/
+*.pyc

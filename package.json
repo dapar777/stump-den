@@ -1,0 +1,15 @@
+{
+  "name": "stump-den",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Náš byt – hra z pohledu první osoby (three.js), zabalená i jako aplikace pro Android",
+  "scripts": {
+    "serve": "python3 -m http.server 8080 --directory game",
+    "build": "python3 tools/build.py",
+    "apk": "bash android/build_apk.sh"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.5",
+    "three": "0.187.0"
+  }
+}

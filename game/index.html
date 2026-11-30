@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Náš byt – hra</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #14161a; color: #F7F5F0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
+  button { font: inherit; cursor: pointer; }
+  [hidden] { display: none !important; }
+  .pill { background: rgba(30, 34, 39, 0.86); border-radius: 22px; }
+
+  #splash { position: fixed; inset: 0; background: #F7F5F0; z-index: 9; transition: opacity 0.6s; }
+  #splash.out { opacity: 0; pointer-events: none; }
+  #splashArt { position: absolute; inset: 0; overflow: hidden; }
+  #loadText { position: absolute; left: 0; right: 0; bottom: 28px; text-align: center; color: #6b655d; font-size: 15px; line-height: 20px; }
+  #begin, #skip { position: absolute; left: 50%; transform: translateX(-50%); bottom: 64px; min-height: 52px; padding: 0 32px; border: 0; border-radius: 26px; background: #423E39; color: #F7F5F0; font-size: 18px; font-weight: 700; }
+  #skip { left: auto; right: 24px; bottom: 24px; transform: none; min-height: 44px; padding: 0 20px; font-size: 15px; font-weight: 600; background: rgba(66, 62, 57, 0.82); }
+  #begin:focus-visible, #skip:focus-visible, .btn:focus-visible, .tool:focus-visible { outline: 3px solid #7FB6EE; outline-offset: 3px; }
+
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(20, 22, 26, 0.72); z-index: 6; }
+  .card { box-sizing: border-box; width: min(580px, calc(100% - 32px)); max-height: calc(100% - 24px); overflow: auto; padding: 28px 32px; border-radius: 20px; background: #1E2227; display: flex; flex-direction: column; gap: 16px; }
+  .card .over { font-size: 13px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: #F2A33A; font-weight: 700; }
+  .card h1 { margin: 0; font-size: 30px; line-height: 36px; letter-spacing: -0.01em; }
+  .card p { margin: 0; font-size: 16px; line-height: 24px; color: #C9CDD3; }
+  #keys { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: 15px; line-height: 22px; color: #C9CDD3; margin: 0; }
+  #keys dt { color: #F7F5F0; font-weight: 600; white-space: nowrap; }
+  #keys dd { margin: 0; }
+  .touch .desk, body:not(.touch) .tch { display: none; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { min-height: 48px; padding: 0 28px; border: 0; border-radius: 24px; background: #F7F5F0; color: #1E2227; font-size: 17px; font-weight: 700; }
+  .btn.ghost { background: transparent; color: #F7F5F0; box-shadow: inset 0 0 0 2px #5a626c; }
+
+  #room { position: fixed; left: 20px; bottom: 20px; height: 44px; padding: 0 20px; display: flex; align-items: center; font-size: 17px; font-weight: 600; z-index: 2; }
+  .touch #room { left: 50%; transform: translateX(-50%); bottom: auto; top: 12px; height: 36px; font-size: 15px; }
+  #map { position: fixed; right: 16px; top: 16px; border-radius: 14px; background: rgba(30, 34, 39, 0.82); z-index: 2; }
+  #tools { position: fixed; right: 16px; bottom: 20px; display: flex; gap: 8px; z-index: 2; }
+  .touch #tools { bottom: auto; top: 196px; flex-direction: column; }
+  .tool { min-height: 44px; padding: 0 16px; border: 0; background: rgba(30, 34, 39, 0.86); border-radius: 22px; color: #F7F5F0; font-size: 15px; font-weight: 600; }
+  #hint { position: fixed; left: 50%; top: 20px; transform: translateX(-50%); padding: 8px 16px; font-size: 14px; line-height: 20px; z-index: 2; white-space: nowrap; }
+  #mission { position: fixed; left: 16px; top: 16px; width: 290px; padding: 14px 18px 16px; border-radius: 16px; background: rgba(30, 34, 39, 0.86); z-index: 2; }
+  #mission .over { font-size: 12px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: #F2A33A; font-weight: 700; }
+  #mission h2 { margin: 2px 0 8px; font-size: 19px; line-height: 24px; }
+  #steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; font-size: 14.5px; line-height: 20px; color: #A9B0B8; }
+  #steps li { padding-left: 26px; position: relative; }
+  #steps li::before { content: ""; position: absolute; left: 2px; top: 3px; width: 13px; height: 13px; border-radius: 4px; box-shadow: inset 0 0 0 2px #6b737d; }
+  #steps li.now { color: #F7F5F0; font-weight: 600; }
+  #steps li.now::before { box-shadow: inset 0 0 0 2px #F2A33A; }
+  #steps li.ok { color: #7f8891; text-decoration: line-through; }
+  #steps li.ok::before { background: #5BBF7A; box-shadow: none; }
+  #steps li.ok::after { content: ""; position: absolute; left: 6px; top: 5px; width: 4px; height: 7px; border: solid #14161a; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  #cross { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: rgba(255, 255, 255, 0.75); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4); z-index: 2; transition: transform 0.12s, background 0.12s; }
+  #cross.hot { transform: scale(2.2); background: #F2A33A; }
+  #prompt { position: fixed; left: 50%; top: calc(50% + 26px); transform: translateX(-50%); padding: 7px 16px; font-size: 15px; line-height: 20px; font-weight: 600; z-index: 2; white-space: nowrap; }
+  #toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); max-width: min(560px, calc(100% - 48px)); padding: 12px 20px; border-radius: 18px; background: rgba(30, 34, 39, 0.92); font-size: 17px; line-height: 24px; text-align: center; z-index: 3; }
+  #toast.bad { background: rgba(140, 40, 32, 0.94); }
+  #stick { position: fixed; left: 28px; bottom: 28px; width: 150px; height: 150px; border-radius: 50%; background: rgba(30, 34, 39, 0.45); z-index: 3; touch-action: none; display: none; }
+  #knob { position: absolute; left: 50%; top: 50%; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; background: rgba(247, 245, 240, 0.85); }
+  #use { position: fixed; right: 32px; bottom: 44px; width: 96px; height: 96px; border: 0; border-radius: 50%; background: rgba(242, 163, 58, 0.9); color: #1E2227; font-size: 16px; font-weight: 800; z-index: 3; display: none; }
+  .touch.playing #stick, .touch.playing #use { display: block; }
+  body:not(.playing) .hud { visibility: hidden; }
+  @media (max-height: 520px) { #mission { width: 250px; padding: 10px 14px; } #steps { font-size: 13px; line-height: 18px; gap: 3px; } #map { width: 120px; height: 152px; } .touch #tools { top: 176px; } }
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="Pohled do bytu z první osoby"></canvas>
+
+<div class="hud">
+  <div id="mission" hidden>
+    <div class="over">Mise 1</div>
+    <h2>Uvař si kafe</h2>
+    <ol id="steps"></ol>
+  </div>
+  <div id="room" class="pill" aria-live="polite">Předsíň</div>
+  <canvas id="map" width="150" height="190" aria-label="Plánek bytu s tvojí polohou"></canvas>
+  <div id="tools">
+    <button class="tool" id="btnMap" type="button">Plánek</button>
+    <button class="tool" id="btnLight" type="button">Večer</button>
+    <button class="tool desk" id="btnFull" type="button">Celá obrazovka</button>
+  </div>
+  <div id="cross"></div>
+  <div id="prompt" class="pill" hidden></div>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <div id="hint" class="pill" hidden>Klikni do obrazu a rozhlížej se myší</div>
+  <div id="stick" aria-hidden="true"><div id="knob"></div></div>
+  <button id="use" type="button">Použít</button>
+</div>
+
+<div id="start" class="overlay" hidden>
+  <div class="card">
+    <div class="over">Mise 1</div>
+    <h1>Uvař si kafe</h1>
+    <p>Jsi doma v předsíni. Dojdi do kuchyně a udělej si kávu v pákovém kávovaru. Hrnek je ale špinavý – do špinavého to nepůjde.</p>
+    <dl id="keys">
+      <dt class="desk">W A S D / šipky</dt><dd class="desk">chůze, se Shiftem rychleji</dd>
+      <dt class="desk">Myš</dt><dd class="desk">rozhlížení</dd>
+      <dt class="desk">Klik nebo E</dt><dd class="desk">vzít, položit, použít</dd>
+      <dt class="desk">Esc</dt><dd class="desk">uvolnit myš</dd>
+      <dt class="tch">Kolečko vlevo</dt><dd class="tch">chůze</dd>
+      <dt class="tch">Tah prstem</dt><dd class="tch">rozhlížení</dd>
+      <dt class="tch">Ťuknutí na věc</dt><dd class="tch">vzít, položit, použít</dd>
+    </dl>
+    <div class="row">
+      <button id="go" class="btn" type="button">Hrát</button>
+      <button id="walk" class="btn ghost" type="button">Jen procházka</button>
+    </div>
+    <div id="status"></div>
+  </div>
+</div>
+
+<div id="done" class="overlay" hidden>
+  <div class="card">
+    <div class="over">Mise splněna</div>
+    <h1>Kafe je hotové!</h1>
+    <p id="doneText"></p>
+    <div class="row">
+      <button id="again" class="btn" type="button">Hrát znovu</button>
+      <button id="free" class="btn ghost" type="button">Volná procházka</button>
+    </div>
+  </div>
+</div>
+
+<div id="splash">
+  <div id="splashArt"></div>
+  <div id="loadText"></div>
+  <button id="begin" type="button" hidden>Spustit hru</button>
+  <button id="skip" type="button" hidden>Přeskočit</button>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.js", "three/addons/": "./lib/addons/" } }
+</script>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
