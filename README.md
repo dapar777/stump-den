@@ -38,7 +38,7 @@ Běží v prohlížeči (three.js) a totéž sestavení je zabalené jako aplika
 | [`tools/`](tools) | sestavení do jednoho souboru, generátory dat, testovací skripty |
 | [`android/`](android) | obal pro Android: manifest, ikona, aktivita, skript na sestavení APK |
 | [`dist/`](dist), [`apk/`](apk) | hotová sestavení (stránka a APK) |
-| [`podklady/`](podklady) | z čeho hra vznikla: ruční náčrt, metrický model a půdorys bytu, znělka |
+| [`podklady/`](podklady) | z čeho hra vznikla: ruční náčrt, video průchodu bytem, metrický model a půdorys, znělka |
 | [`docs/`](docs) | dokumentace |
 
 ## Dokumentace
@@ -46,7 +46,7 @@ Běží v prohlížeči (three.js) a totéž sestavení je zabalené jako aplika
 - [Architektura](docs/architektura.md) – moduly, stavebnice, vykreslování, výkon
 - [Mise](docs/mise.md) – jak funguje mise s kávou a jak přidat další
 - [Sestavení](docs/sestaveni.md) – vývoj, sestavení stránky a APK, testy
-- [Podklady](docs/podklady.md) – jak z náčrtu a videa vznikl model bytu a co v repozitáři není
+- [Podklady](docs/podklady.md) – jak z náčrtu a videa vznikl model bytu; [video průchodu](podklady/video/README.md) s časy místností
 
 ## Stav
 
